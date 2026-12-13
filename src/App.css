@@ -715,6 +715,8 @@ button.tab.selected { color: #1d3828; background: #b4e991; font-weight: 700; }
   max-width: none;
   min-height: 100vh;
   height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
   padding: 0;
   overflow: hidden;
 }
@@ -849,6 +851,8 @@ button.tab.selected { color: #1d3828; background: #b4e991; font-weight: 700; }
   width: 100%;
   min-width: 0;
   height: 100%;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(155deg, rgba(10, 52, 60, 0.94), rgba(8, 29, 42, 0.93));
   border: 1px solid rgba(117, 255, 242, 0.8);
   border-radius: 12px;
@@ -870,7 +874,29 @@ button.tab.selected { color: #1d3828; background: #b4e991; font-weight: 700; }
 .hologram-window .eyebrow { color: #83e9e0; }
 .hologram-window .tabs { border-color: rgba(99, 215, 207, 0.45); }
 .hologram-window button.tab.selected { color: #073c3e; background: #87eee0; }
-.hologram-window .window-content { max-height: calc(100% - 112px); }
+.hologram-window .window-heading,
+.hologram-window .tabs { flex: 0 0 auto; }
+.hologram-window .window-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.mobile-hologram-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: min(96px, 30dvh) 8px max(8px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.mobile-hologram-surface .hologram-window {
+  width: min(420px, 100%);
+  pointer-events: auto;
+}
 .hologram-window .research-item { background: rgba(17, 74, 79, 0.85); border-color: rgba(100, 206, 195, 0.45); }
 @keyframes hologram-appear {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }

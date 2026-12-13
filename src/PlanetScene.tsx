@@ -133,8 +133,17 @@ export default function PlanetScene({ state, upgradeAvailable, hologramOpen, cen
     element.className = 'hologram-surface'
     return element
   })
+  const [mobileMenu, setMobileMenu] = useState(() => window.matchMedia('(max-width: 700px), (pointer: coarse)').matches)
   const [error, setError] = useState('')
   const worldKey = `${state.world.player.x},${state.world.player.z}`
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 700px), (pointer: coarse)')
+    const update = () => setMobileMenu(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
 
   useEffect(() => {
     latestRef.current = { state, upgradeAvailable, hologramOpen, cameraMode, onMove, onDefeat, onDpsChange, onOpenHologram, onCloseHologram, onShipReady }
@@ -2429,7 +2438,9 @@ export default function PlanetScene({ state, upgradeAvailable, hologramOpen, cen
   return (
     <div className="planet-scene">
       <div ref={containerRef} className="planet-canvas" />
-      {createPortal(children, hologramElement)}
+      {mobileMenu
+        ? <div className="mobile-hologram-surface">{children}</div>
+        : createPortal(children, hologramElement)}
       {error && <p className="scene-error" role="alert">{error}</p>}
     </div>
   )

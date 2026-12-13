@@ -709,6 +709,37 @@ button.tab.selected { color: #1d3828; background: #b4e991; font-weight: 700; }
 }
 
 /* Full-screen planet HUD */
+.story-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 30%, #31534f, #102126 75%);
+}
+.story-card {
+  width: min(520px, 100%);
+  margin: auto;
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #6fa48b;
+  border-radius: 16px;
+  background: rgba(16, 34, 39, 0.94);
+  box-shadow: 0 8px 28px rgba(5, 18, 20, 0.35);
+}
+.story-card h1 { margin: 8px 0 20px; font-size: 24px; }
+.story-card p { color: #d3e8dc; line-height: 1.8; }
+.story-start {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  border-color: #9bd882;
+  color: #173c2c;
+  background: #b4e991;
+  font-weight: 700;
+}
+.story-start:hover:not(:disabled),
+.story-start:focus-visible { background: #d4ffbd; }
 .app {
   position: relative;
   width: 100%;

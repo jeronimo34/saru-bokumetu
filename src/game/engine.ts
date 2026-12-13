@@ -6,6 +6,7 @@ export interface GameState {
   population: number
   biomass: number
   bananas: number
+  storySeen: boolean
   debugMode: boolean
   autoAttackEnabled: boolean
   totalKills: number
@@ -21,6 +22,7 @@ export interface GameState {
 
 export type Action =
   | { type: 'tick'; dt: number }
+  | { type: 'startGame' }
   | { type: 'defeat'; source: string; kind?: NativeKind }
   | { type: 'upgrade'; id: UpgradeId }
   | { type: 'buyBanana' }
@@ -97,6 +99,7 @@ export function initialState(): GameState {
     population: INITIAL_POPULATION,
     biomass: 0,
     bananas: 0,
+    storySeen: false,
     debugMode: false,
     autoAttackEnabled: true,
     totalKills: 0,
@@ -115,6 +118,9 @@ export function reducer(prev: GameState, action: Action): GameState {
   if (action.type === 'reset') return initialState()
   const s = structuredClone(prev)
   switch (action.type) {
+    case 'startGame':
+      s.storySeen = true
+      break
     case 'tick':
       if (Number.isFinite(action.dt) && action.dt > 0 && s.wonAt === null) {
         const rates = getWideAreaRates(s)
@@ -206,7 +212,7 @@ export function loadState(): GameState {
       console.error('セーブデータの形式が不正です')
       return initialState()
     }
-    const saved = data as Omit<GameState, 'version'> & { version: 2 | 3 }
+    const saved = data as Omit<GameState, 'version' | 'storySeen'> & { version: 2 | 3; storySeen?: boolean }
     const savedBananas = saved.bananas === undefined ? 0 : saved.bananas
     const upgradeLevels = saved.upgradeLevels === undefined ? {} : saved.upgradeLevels
     const wideAreaRemainder = saved.wideAreaRemainder === undefined ? 0 : saved.wideAreaRemainder
@@ -217,6 +223,7 @@ export function loadState(): GameState {
       || !Number.isInteger(saved.totalKills) || saved.totalKills < 0
       || !Number.isFinite(wideAreaRemainder) || wideAreaRemainder < 0 || wideAreaRemainder >= 1
       || typeof autoAttackEnabled !== 'boolean'
+      || (saved.storySeen !== undefined && typeof saved.storySeen !== 'boolean')
       || !Number.isFinite(saved.time) || saved.time < 0
       || (saved.wonAt !== null && (!Number.isFinite(saved.wonAt) || saved.wonAt < 0))
       || !saved.world?.player || !Number.isInteger(saved.world.player.x) || !Number.isInteger(saved.world.player.z)
@@ -243,7 +250,7 @@ export function loadState(): GameState {
       z: Math.max(WORLD_GRID.minZ, Math.min(WORLD_GRID.maxZ, saved.world.player.z)),
     }
     const bananas = saved.version === 2 ? Math.ceil(savedBananas / 2) : savedBananas
-    return { ...saved, version: 3, bananas, upgradeLevels, wideAreaRemainder, autoAttackEnabled, debugMode: false }
+    return { ...saved, version: 3, bananas, upgradeLevels, wideAreaRemainder, autoAttackEnabled, storySeen: saved.storySeen ?? true, debugMode: false }
   } catch (error) {
     console.error('セーブデータを読み込めませんでした', error)
     return initialState()

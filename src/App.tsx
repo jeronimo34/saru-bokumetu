@@ -12,6 +12,13 @@ const showDebug = import.meta.env.VITE_SHOW_DEBUG === undefined
   ? import.meta.env.DEV
   : import.meta.env.VITE_SHOW_DEBUG === 'true'
 
+function StoryContent() {
+  return <>
+    <p>あなたは、この惑星に暮らす現地生物の殲滅を命じられたエージェント。しかし、着陸に失敗し、宇宙船は大破。頼みの強力な武器も使えなくなってしまいました。</p>
+    <p>それでも、あなたはへこたれません。はじめは己の身ひとつ。現地生物から得たバイオマスを力に変え、装備を整え、任務を遂行しましょう！</p>
+  </>
+}
+
 function Header({ s, dispatch, shipReady, purchaseAvailable, hologramOpen, onOpenHologram }: {
   s: GameState
   dispatch: Dispatch
@@ -110,8 +117,7 @@ export function UpgradeWindow({ s, dispatch, onClose, onReset, onPreviewVictory 
         ) : (
           <section className="panel guide">
             <h2>ストーリー</h2>
-            <p>あなたは、この惑星に暮らす現地生物の殲滅を命じられたエージェント。しかし、着陸に失敗し、宇宙船は大破。頼みの強力な武器も使えなくなってしまいました。</p>
-            <p>それでも、あなたはへこたれません。はじめは己の身ひとつ。現地生物から得たバイオマスを力に変え、装備を整え、任務を遂行しましょう！</p>
+            <StoryContent />
             <h2>遊び方</h2>
             <p>現地生物をクリックするかHキーで追跡します。通常種は素手で3回、ナイフで1回の攻撃で倒せます。</p>
             <p>バイオマスで強化を順に購入します。次の強化は前の強化を解放すると表示されます。新しい武器は自動装備され、能力は自動で有効になります。</p>
@@ -152,7 +158,7 @@ export default function App() {
       const now = performance.now()
       const dt = (now - last) / 1000
       last = now
-      if (dt > 0) dispatch({ type: 'tick', dt })
+      if (s.storySeen && dt > 0) dispatch({ type: 'tick', dt })
     }, 100)
     const save = setInterval(() => saveState(stateRef.current), 5000)
     const onUnload = () => saveState(stateRef.current)
@@ -162,7 +168,14 @@ export default function App() {
       clearInterval(save)
       window.removeEventListener('beforeunload', onUnload)
     }
-  }, [])
+  }, [s.storySeen])
+
+  function startGame() {
+    const started = reducer(stateRef.current, { type: 'startGame' })
+    stateRef.current = started
+    saveState(started)
+    dispatch({ type: 'startGame' })
+  }
 
   function resetGame() {
     clearSave()
@@ -177,6 +190,16 @@ export default function App() {
 
   return (
     <div className="app" onContextMenu={(event) => event.preventDefault()}>
+      {!s.storySeen ? (
+        <div className="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
+          <div className="story-card">
+            <span className="eyebrow">MISSION BRIEFING</span>
+            <h1 id="story-title">ストーリー</h1>
+            <StoryContent />
+            <button type="button" className="story-start" onClick={startGame} autoFocus>ゲーム開始</button>
+          </div>
+        </div>
+      ) : <>
       <Header s={s} dispatch={dispatch} shipReady={shipReady} purchaseAvailable={upgradeAvailable || canPurchaseBanana(s)} hologramOpen={hologramOpen} onOpenHologram={() => setHologramOpen(true)} />
       <main className="dashboard">
         <div className="stage-column">
@@ -222,6 +245,7 @@ export default function App() {
         </div>
       </main>
       {victoryTime !== null && <VictoryScreen time={victoryTime} onClose={victoryPreviewTime !== null ? () => setVictoryPreviewTime(null) : undefined} onRestart={resetGame} />}
+      </>}
     </div>
   )
 }

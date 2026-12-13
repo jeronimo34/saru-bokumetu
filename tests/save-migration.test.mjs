@@ -2,6 +2,37 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 
+test('story state persists for new games and existing saves skip the introduction', async () => {
+  const server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  let raw
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: () => raw, setItem: (_key, value) => { raw = value } },
+  })
+  try {
+    const { initialState, reducer, loadState, saveState } = await server.ssrLoadModule('/src/game/engine.ts')
+    const fresh = loadState()
+    assert.equal(fresh.storySeen, false)
+    saveState(fresh)
+    assert.equal(loadState().storySeen, false)
+    const started = reducer(fresh, { type: 'startGame' })
+    saveState(started)
+    assert.equal(loadState().storySeen, true)
+    assert.equal(reducer(started, { type: 'reset' }).storySeen, false)
+    const old = initialState()
+    delete old.storySeen
+    old.population = 42
+    raw = JSON.stringify(old)
+    assert.equal(loadState().storySeen, true)
+    assert.equal(loadState().population, 42)
+  } finally {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage)
+    else delete globalThis.localStorage
+    await server.close()
+  }
+})
+
 test('loading a save updates old creature names without losing progress', async () => {
   const server = await createServer({
     configFile: false,
